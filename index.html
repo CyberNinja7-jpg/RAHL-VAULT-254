@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lord Rahl Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0f0f14;
+      --panel:#171725;
+      --muted:#24243a;
+      --text:#e9e8ff;
+      --sub:#bdbaf7;
+      --accent:#7c3aed;   /* royal purple */
+      --accent-2:#9d4edd;
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    a{color:inherit}
+    button{cursor:pointer;border:none}
+    .hidden{display:none}
+
+    /* Login */
+    .login-wrap{
+      min-height:100dvh;display:grid;place-items:center;padding:24px;
+      background:
+        radial-gradient(60% 60% at 10% 10%, rgba(124,58,237,.25), transparent 60%),
+        radial-gradient(60% 60% at 90% 20%, rgba(157,78,221,.20), transparent 60%),
+        var(--bg);
+    }
+    .login-card{
+      width:100%;max-width:440px;background:var(--panel);padding:28px;border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid #202036
+    }
+    .title{margin:0 0 6px;font-weight:800;letter-spacing:.3px}
+    .subtitle{margin:0 0 18px;color:var(--sub)}
+    .field{display:flex;gap:10px}
+    .input{
+      flex:1;padding:12px 14px;border-radius:12px;background:#0e0e18;border:1px solid #23233a;color:var(--text);font-size:16px
+    }
+    .btn{
+      padding:12px 16px;border-radius:12px;background:var(--accent);color:white;font-weight:600
+    }
+    .btn:hover{background:var(--accent-2)}
+    .error{color:#ff6b6b;margin-top:10px;min-height:1.2em}
+
+    /* App layout */
+    .app{min-height:100dvh}
+    .navbar{
+      position:sticky;top:0;z-index:10;background:rgba(15,15,20,.72);backdrop-filter:blur(8px);
+      border-bottom:1px solid #23233a
+    }
+    .nav-row{
+      display:flex;align-items:center;gap:10px;max-width:1100px;margin:auto;padding:10px 14px
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .brand .crown{font-size:20px}
+    .grow{flex:1}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{
+      padding:8px 12px;border-radius:999px;background:transparent;border:1px solid #2a2a42;color:var(--sub);
+      font-weight:600
+    }
+    .tab.active{background:var(--accent);border-color:transparent;color:white}
+    .logout{padding:8px 12px;border-radius:999px;background:#24243a;color:#d7d6ff}
+    .logout:hover{background:#2f2f4a}
+    .hamburger{display:none;background:var(--muted);border-radius:10px;padding:8px 10px}
+
+    /* Content */
+    .container{max-width:1100px;margin:auto;padding:16px}
+    .panel{
+      background:var(--panel);border:1px solid #202036;border-radius:var(--radius);padding:16px
+    }
+    .row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+    .search{flex:1;min-width:220px}
+    .search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #23233a;background:#0e0e18;color:var(--text)}
+    .actions{display:flex;gap:10px}
+    .secondary{background:#24243a;color:#e9e8ff;border-radius:12px;padding:10px 12px}
+    .secondary:hover{background:#2f2f4a}
+    .success{background:var(--ok);color:#07140a}
+    .danger{background:var(--danger);color:white}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .card{background:linear-gradient(180deg,#1a1a2a,#141422);border:1px solid #242444;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .card small{color:var(--sub)}
+    .note-text{white-space:pre-wrap;line-height:1.4}
+    .card .tools{display:flex;gap:8px;margin-top:auto}
+    textarea.note-editor{
+      width:100%;min-height:90px;padding:12px;border-radius:12px;border:1px solid #23233a;background:#0e0e18;color:var(--text)
+    }
+
+    @media (max-width:720px){
+      .tabs{display:none}
+      .hamburger{display:block}
+      .tabs.mobile{display:flex;flex-direction:column;gap:8px;padding:0 14px 10px}
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="login" class="login-wrap">
+    <div class="login-card">
+      <h1 class="title">Welcome Lord Rahl 👑</h1>
+      <p class="subtitle">Enter your secret key to access your private hub.</p>
+      <div class="field">
+        <input id="pw" class="input" type="password" placeholder="Password (hint: royal code)" autocomplete="current-password" />
+        <button class="btn" onclick="login()">Enter</button>
+      </div>
+      <div id="loginError" class="error"></div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="app" class="app hidden">
+    <!-- Top navbar -->
+    <header class="navbar">
+      <div class="nav-row">
+        <div class="brand"><span class="crown">👑</span> <span>Lord Rahl Hub</span></div>
+        <div class="grow"></div>
+
+        <button class="hamburger" aria-label="Toggle Menu" onclick="toggleMobileTabs()">☰</button>
+
+        <nav id="tabs" class="tabs" role="tablist" aria-label="Categories (left to right)">
+          <!-- tabs injected by JS -->
+        </nav>
+        <button class="logout" onclick="logout()">Logout</button>
+      </div>
+      <nav id="tabsMobile" class="tabs mobile hidden" role="tablist" aria-label="Categories menu (mobile)"></nav>
+    </header>
+
+    <!-- Content -->
+    <main class="container">
+      <div class="panel">
+        <div class="row">
+          <div class="search">
+            <input id="search" type="search" placeholder="Search notes in this category..." oninput="renderNotes()" />
+          </div>
+          <div class="actions">
+            <button class="secondary" onclick="openComposer()">+ New Note</button>
+            <button class="secondary" onclick="exportCategory()">Export</button>
+            <button class="secondary danger" onclick="clearCategory()">Clear</button>
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div id="composer" class="hidden">
+          <textarea id="composerText" class="note-editor" placeholder="Write your note..."></textarea>
+          <div class="row" style="justify-content:flex-end;margin-top:8px">
+            <div class="actions">
+              <button class="secondary" onclick="closeComposer()">Cancel</button>
+              <button class="secondary success" onclick="saveNote()">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 id="sectionTitle" style="margin:10px 4px 14px">Section</h3>
+        <div id="grid" class="grid"></div>
+      </div>
+    </main>
+  </section>
+
+  <script>
+    // ========= CONFIG =========
+    const MASTER_PASSWORD = "LORD RAHL 254";
+    const CATEGORIES = [
+      { id: "Family", label: "🏡 Family" },
+      { id: "Girlfriend", label: "💕 Girlfriend" },
+      { id: "Friends", label: "🤝 Friends" },
+      { id: "BestFriends", label: "🌟 Best Friends" },
+      { id: "Diary", label: "📖 Diary" },
+    ];
+    const STORAGE_PREFIX = "lrhub.v1.";
+
+    // ========= AUTH =========
+    function login(){
+      const input = document.getElementById("pw");
+      const err = document.getElementById("loginError");
+      if (input.value === MASTER_PASSWORD){
+        sessionStorage.setItem(STORAGE_PREFIX + "auth","1");
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        initApp();
+      } else {
+        err.textContent = "Wrong password. Try again.";
+      }
+    }
+    function logout(){
+      sessionStorage.removeItem(STORAGE_PREFIX + "auth");
+      location.reload();
+    }
+
+    // Auto-enter if already authenticated in this session
+    (function boot(){
+      if (sessionStorage.getItem(STORAGE_PREFIX + "auth")==="1"){
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        initApp();
+      }
+    })();
+
+    // ========= APP STATE =========
+    let currentCat = CATEGORIES[0].id;
+    let mobileTabsOpen = false;
+
+    function initApp(){
+      // Build tabs (desktop + mobile)
+      const tabs = document.getElementById("tabs");
+      const tabsMobile = document.getElementById("tabsMobile");
+      tabs.innerHTML = "";
+      tabsMobile.innerHTML = "";
+      CATEGORIES.forEach(c=>{
+        const btn = document.createElement("button");
+        btn.className = "tab";
+        btn.textContent = c.label;
+        btn.setAttribute("role","tab");
+        btn.onclick = ()=>setCategory(c.id);
+        tabs.appendChild(btn);
+
+        const btnM = btn.cloneNode(true);
+        btnM.onclick = ()=>{ setCategory(c.id); toggleMobileTabs(true); };
+        tabsMobile.appendChild(btnM);
+      });
+      setCategory(currentCat);
+    }
+
+    function setCategory(id){
+      currentCat = id;
+      document.querySelectorAll(".tab").forEach(el=>{
+        el.classList.toggle("active", el.textContent === labelFor(id));
+      });
+      document.getElementById("sectionTitle").textContent = labelFor(id);
+      document.getElementById("search").value = "";
+      renderNotes();
+    }
+
+    function labelFor(id){
+      const f = CATEGORIES.find(c=>c.id===id);
+      return f ? f.label : id;
+    }
+
+    function toggleMobileTabs(forceClose=false){
+      const el = document.getElementById("tabsMobile");
+      if (forceClose){ el.classList.add("hidden"); mobileTabsOpen=false; return; }
+      mobileTabsOpen = !mobileTabsOpen;
+      el.classList.toggle("hidden", !mobileTabsOpen);
+    }
+
+    // ========= NOTES STORAGE =========
+    function keyFor(cat){ return STORAGE_PREFIX + "notes." + cat; }
+    function readNotes(cat=currentCat){
+      try{ return JSON.parse(localStorage.getItem(keyFor(cat))||"[]"); }
+      catch{ return []; }
+    }
+    function writeNotes(list,cat=currentCat){
+      localStorage.setItem(keyFor(cat), JSON.stringify(list));
+    }
+
+    // ========= RENDER =========
+    function renderNotes(){
+      const grid = document.getElementById("grid");
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = readNotes().filter(n => n.text.toLowerCase().includes(q));
+      grid.innerHTML = "";
+      if (list.length===0){
+        const empty = document.createElement("div");
+        empty.className = "card";
+        empty.innerHTML = "<small>No notes yet.</small>";
+        grid.appendChild(empty);
+        return;
+      }
+      list.forEach((n,idx)=>{
+        const card = document.createElement("div");
+        card.className = "card";
+        const date = new Date(n.ts).toLocaleString();
+        card.innerHTML =
+          `<small>${date}</small>
+           <div class="note-text">${escapeHtml(n.text)}</div>`;
+        const tools = document.createElement("div");
+        tools.className = "tools";
+        const eBtn = document.createElement("button");
+        eBtn.className = "secondary";
+        eBtn.textContent = "Edit";
+        eBtn.onclick = ()=>editNote(idx);
+        const dBtn = document.createElement("button");
+        dBtn.className = "secondary danger";
+        dBtn.textContent = "Delete";
+        dBtn.onclick = ()=>deleteNote(idx);
+        tools.appendChild(eBtn); tools.appendChild(dBtn);
+        card.appendChild(tools);
+        grid.appendChild(card);
+      });
+    }
+
+    // ========= COMPOSER =========
+    function openComposer(text=""){
+      document.getElementById("composerText").value = text;
+      document.getElementById("composer").classList.remove("hidden");
+      document.getElementById("composerText").focus();
+    }
+    function closeComposer(){
+      document.getElementById("composer").classList.add("hidden");
+      document.getElementById("composerText").value = "";
+    }
+    function saveNote(){
+      const t = document.getElementById("composerText").value.trim();
+      if(!t) return;
+      const list = readNotes();
+      list.unshift({ text: t, ts: Date.now() });
+      writeNotes(list);
+      closeComposer();
+      renderNotes();
+    }
+    function editNote(index){
+      const list = readNotes();
+      const current = list[index];
+      openComposer(current.text);
+      // replace save behavior temporarily
+      const saveBtn = document.querySelector("#composer + .row .actions .success");
+      const originalHandler = saveBtn.onclick;
+      saveBtn.onclick = ()=>{
+        const t = document.getElementById("composerText").value.trim();
+        if(!t) return;
+        list[index] = { ...current, text: t };
+        writeNotes(list);
+        // restore
+        saveBtn.onclick = originalHandler;
+        closeComposer();
+        renderNotes();
+      };
+    }
+    function deleteNote(index){
+      if(!confirm("Delete this note?")) return;
+      const list = readNotes();
+      list.splice(index,1);
+      writeNotes(list);
+      renderNotes();
+    }
+    function clearCategory(){
+      if(!confirm("Clear all notes in this section?")) return;
+      writeNotes([]);
+      renderNotes();
+    }
+
+    // ========= EXPORT =========
+    function exportCategory(){
+      const data = {
+        category: currentCat,
+        label: labelFor(currentCat),
+        exportedAt: new Date().toISOString(),
+        notes: readNotes()
+      };
+      const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `LordRahl_${currentCat}_notes.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ========= UTIL =========
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
